@@ -58,7 +58,7 @@ export async function scanPantryImage(formData) {
     const base64Image = buffer.toString("base64");
 
     // Call Gemini Vision API
-    const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash-lite" });
+    const model = genAI.getGenerativeModel({ model: "gemini-3.5-flash-lite" });
 
     const prompt = `
 You are a professional chef and ingredient recognition expert. Analyze this image of a pantry/fridge and identify all visible food ingredients.
@@ -136,13 +136,17 @@ export async function saveToPantry(formData) {
     const ingredientsJson = formData.get("ingredients");
     const ingredients = JSON.parse(ingredientsJson);
 
-    if (!ingredients || ingredients.length === 0) {
+    if (!Array.isArray(ingredients) || ingredients.length === 0) {
       throw new Error("No ingredients to save");
     }
 
     // Create pantry items in Strapi
     const savedItems = [];
     for (const ingredient of ingredients) {
+      if (!ingredient?.name) {
+        throw new Error("Each ingredient must have a name");
+      }
+
       const response = await fetch(`${STRAPI_URL}/api/pantry-items`, {
         method: "POST",
         headers: {
@@ -159,10 +163,23 @@ export async function saveToPantry(formData) {
         }),
       });
 
-      if (response.ok) {
-        const data = await response.json();
-        savedItems.push(data.data);
+      if (!response.ok) {
+        const errorText = await response.text();
+        console.error("Failed to save pantry item:", {
+          status: response.status,
+          body: errorText,
+          ingredient: ingredient.name,
+        });
+        throw new Error(
+          `Failed to save "${ingredient.name}" to your pantry`
+        );
       }
+
+      const data = await response.json();
+      if (!data?.data) {
+        throw new Error(`Strapi returned no item for "${ingredient.name}"`);
+      }
+      savedItems.push(data.data);
     }
 
     return {

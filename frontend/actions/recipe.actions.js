@@ -133,7 +133,7 @@ export async function getOrGenerateRecipe(formData) {
     // Step 2: Recipe doesn't exist, generate with Gemini
     console.log("🤖 Recipe not found, generating with Gemini...");
 
-    const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash-lite" });
+    const model = genAI.getGenerativeModel({ model: "gemini-3.5-flash-lite" });
 
     const prompt = `
 You are a professional chef and recipe expert. Generate a detailed recipe for: "${normalizedTitle}"
@@ -267,6 +267,31 @@ Guidelines:
       ? recipeData.cuisine.toLowerCase()
       : "other";
 
+    const toInteger = (value, fallback = 0) => {
+      const parsed = Number(value);
+      return Number.isFinite(parsed) ? Math.round(parsed) : fallback;
+    };
+    const description =
+      typeof recipeData.description === "string"
+        ? recipeData.description
+        : String(recipeData.description || "");
+    const ingredients = Array.isArray(recipeData.ingredients)
+      ? recipeData.ingredients
+      : [];
+    const instructions = Array.isArray(recipeData.instructions)
+      ? recipeData.instructions
+      : [];
+    const tips = Array.isArray(recipeData.tips) ? recipeData.tips : [];
+    const substitutions = Array.isArray(recipeData.substitutions)
+      ? recipeData.substitutions
+      : [];
+    const nutrition =
+      recipeData.nutrition &&
+      typeof recipeData.nutrition === "object" &&
+      !Array.isArray(recipeData.nutrition)
+        ? recipeData.nutrition
+        : {};
+
     // Step 3: Fetch image from Unsplash
     console.log("🖼️ Fetching image from Unsplash...");
     const imageUrl = await fetchRecipeImage(normalizedTitle);
@@ -275,17 +300,17 @@ Guidelines:
     const strapiRecipeData = {
       data: {
         title: normalizedTitle,
-        description: recipeData.description,
+        description,
         cuisine,
         category,
-        ingredients: recipeData.ingredients,
-        instructions: recipeData.instructions,
-        prepTime: Number(recipeData.prepTime),
-        cookTime: Number(recipeData.cookTime),
-        servings: Number(recipeData.servings),
-        nutrition: recipeData.nutrition,
-        tips: recipeData.tips,
-        substitutions: recipeData.substitutions,
+        ingredients,
+        instructions,
+        prepTime: toInteger(recipeData.prepTime),
+        cookTime: toInteger(recipeData.cookTime),
+        servings: toInteger(recipeData.servings, 1),
+        nutrition,
+        tips,
+        substitutions,
         imageUrl: imageUrl || "",
         isPublic: true,
         author: user.id,
@@ -533,7 +558,7 @@ export async function getRecipesByPantryIngredients() {
 
     console.log("🥘 Finding recipes for ingredients:", ingredients);
 
-    const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash-lite" });
+    const model = genAI.getGenerativeModel({ model: "gemini-3.5-flash-lite" });
 
     const prompt = `
 You are a professional chef. Given these available ingredients: ${ingredients}
