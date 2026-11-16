@@ -17,6 +17,7 @@ import useFetch from "@/hooks/use-fetch";
 import { getRecipesByPantryIngredients } from "@/actions/recipe.actions";
 import RecipeCard from "@/components/RecipeCard";
 import PricingModal from "@/components/PricingModal";
+import PantryRealRecipes from "@/components/PantryRealRecipes";
 
 export default function PantryRecipesPage() {
   const {
@@ -160,6 +161,8 @@ export default function PantryRecipesPage() {
             </div>
           </div>
         )}
+
+        <PantryRealRecipes />
 
         {/* Empty Pantry State */}
         {!loading && recipes.length === 0 && recipesData?.success === false && (
