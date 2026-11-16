@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test:rag": "node --test lib/rag/vector.test.mjs lib/rag/pantry.test.mjs lib/rag/keywordFilter.test.mjs"
   },
   "dependencies": {
     "@arcjet/next": "^1.0.0-beta.16",
