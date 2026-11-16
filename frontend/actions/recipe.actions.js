@@ -4,6 +4,7 @@ import { checkUser } from "@/lib/checkUser";
 import { GoogleGenerativeAI } from "@google/generative-ai";
 import { aj } from "@/lib/arcjet";
 import { request } from "@arcjet/next";
+import { getReferenceRecipes } from "@/lib/rag/ground.mjs";
 
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
 const STRAPI_URL =
@@ -135,7 +136,7 @@ export async function getOrGenerateRecipe(formData) {
 
     const model = genAI.getGenerativeModel({ model: "gemini-3.5-flash-lite" });
 
-    const prompt = `
+    let prompt = `
 You are a professional chef and recipe expert. Generate a detailed recipe for: "${normalizedTitle}"
 
 CRITICAL: The "title" field MUST be EXACTLY: "${normalizedTitle}" (no changes, no additions like "Classic" or "Easy")
@@ -203,6 +204,22 @@ Guidelines:
 - Estimate realistic cooking times
 - Keep total instructions under 12 steps
 `;
+
+    if (process.env.ENABLE_RAG_GROUNDING === "true") {
+      try {
+        const references = await getReferenceRecipes(normalizedTitle);
+        if (references.length > 0) {
+          prompt += `
+
+Reference recipes from a recipe database. Use them for realistic ingredients and steps, but follow the output format above and the dish title exactly.
+${JSON.stringify(references)}
+`;
+          console.log(`[rag] grounding refs=${references.length}`);
+        }
+      } catch (error) {
+        console.error("[rag] grounding prompt failed:", error);
+      }
+    }
 
     const result = await model.generateContent(prompt);
     const response = await result.response;
