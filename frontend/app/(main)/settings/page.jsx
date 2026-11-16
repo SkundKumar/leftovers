@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useUser } from "@clerk/nextjs";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   ALLERGEN_OPTIONS,
   DIET_OPTIONS,
@@ -63,9 +64,12 @@ export default function SettingsPage() {
           We&apos;ll use these preferences when filtering recipe suggestions.
         </p>
 
-        <section className="mb-8 border-2 border-stone-200 bg-white p-6">
-          <h2 className="mb-4 text-xl font-bold text-stone-900">Allergens</h2>
-          <div className="grid gap-3 sm:grid-cols-2">
+        <Card className="mb-8 rounded-none border-2 border-stone-200 bg-white">
+          <CardHeader>
+            <CardTitle>Allergens</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="grid gap-3 sm:grid-cols-2">
             {ALLERGEN_OPTIONS.map((option) => (
               <label
                 key={option.value}
@@ -79,12 +83,16 @@ export default function SettingsPage() {
                 {option.label}
               </label>
             ))}
-          </div>
-        </section>
+            </div>
+          </CardContent>
+        </Card>
 
-        <section className="mb-8 border-2 border-stone-200 bg-white p-6">
-          <h2 className="mb-4 text-xl font-bold text-stone-900">Diet</h2>
-          <div className="grid gap-3">
+        <Card className="mb-8 rounded-none border-2 border-stone-200 bg-white">
+          <CardHeader>
+            <CardTitle>Diet</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="grid gap-3">
             {DIET_OPTIONS.map((option) => (
               <label
                 key={option.value}
@@ -105,8 +113,13 @@ export default function SettingsPage() {
                 {option.label}
               </label>
             ))}
-          </div>
-        </section>
+            </div>
+          </CardContent>
+        </Card>
+
+        <p className="mb-6 text-sm text-stone-500">
+          Leftovers reduces risk but is not a medical guarantee.
+        </p>
 
         <Button
           type="button"

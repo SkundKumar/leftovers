@@ -7,6 +7,7 @@ const isProtectedRoute = createRouteMatcher([
   "/recipes(.*)",
   "/pantry(.*)",
   "/dashboard(.*)",
+  "/settings(.*)",
 ]);
 
 // Arcjet global protection

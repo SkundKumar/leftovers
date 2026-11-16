@@ -1,7 +1,7 @@
 "use client";
 
 import { UserButton } from "@clerk/nextjs";
-import { Refrigerator, Cookie } from "lucide-react";
+import { Refrigerator, Cookie, Settings } from "lucide-react";
 import React from "react";
 
 const UserDropdown = () => {
@@ -17,6 +17,11 @@ const UserDropdown = () => {
           label="My Pantry"
           labelIcon={<Refrigerator size={16} />}
           href="/pantry"
+        />
+        <UserButton.Link
+          label="Dietary settings"
+          labelIcon={<Settings size={16} />}
+          href="/settings"
         />
         <UserButton.Action label="manageAccount" />
       </UserButton.MenuItems>
