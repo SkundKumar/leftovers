@@ -37,8 +37,8 @@
   `getMealsByCategory` -> `{ success, meals, category }`;
   `getMealsByArea` -> `{ success, meals, area }`.
 - `checkUser()` returns `null` when unavailable, otherwise the Strapi user object
-  with `subscriptionTier` (existing users are returned with that key; new users
-  return the created Strapi user).
+  with the legacy `subscriptionTier: "free"` compatibility key (there is no
+  subscription lookup or billing gate).
 
 ## Routes and UI wiring
 

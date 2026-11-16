@@ -2,7 +2,7 @@
 
 import { checkUser } from "@/lib/checkUser";
 import { GoogleGenerativeAI } from "@google/generative-ai";
-import { freeMealRecommendations, proTierLimit } from "@/lib/arcjet";
+import { aj } from "@/lib/arcjet";
 import { request } from "@arcjet/next";
 
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
@@ -80,7 +80,7 @@ export async function getOrGenerateRecipe(formData) {
     const normalizedTitle = normalizeTitle(recipeName);
     console.log("🔍 Searching for recipe:", normalizedTitle);
 
-    const isPro = user.subscriptionTier === "pro";
+    const isPro = true;
 
     // Step 1: Check if recipe already exists in DB (case-insensitive search)
     const searchResponse = await fetch(
@@ -352,7 +352,7 @@ Guidelines:
       recipeId: createdRecipe.data.id,
       isSaved: false,
       fromDatabase: false,
-      recommendationsLimit: isPro ? "unlimited" : 5,
+      recommendationsLimit: "unlimited",
       isPro,
       message: "Recipe generated and saved successfully!",
     };
@@ -508,22 +508,16 @@ export async function getRecipesByPantryIngredients() {
     }
 
     // ✅ ARCJET RATE LIMIT CHECK
-    const isPro = user.subscriptionTier === "pro";
-    const arcjetClient = isPro ? proTierLimit : freeMealRecommendations;
-
     // Create a request object for Arcjet
     const req = await request();
 
-    const decision = await arcjetClient.protect(req, {
-      userId: user.clerkId,
-      requested: 1,
-    });
+    const decision = await aj.protect(req);
 
     if (decision.isDenied()) {
       if (decision.reason.isRateLimit()) {
         throw new Error(
           `Monthly AI recipe limit reached. ${
-            isPro ? "Please contact support." : "Upgrade to Pro!"
+            "Please try again later."
           }`
         );
       }
@@ -609,7 +603,7 @@ Rules:
       success: true,
       recipes: recipeSuggestions,
       ingredientsUsed: ingredients,
-      recommendationsLimit: isPro ? "unlimited" : 5,
+      recommendationsLimit: "unlimited",
       message: `Found ${recipeSuggestions.length} recipes you can make!`,
     };
   } catch (error) {

@@ -12,6 +12,9 @@
   pantry coverage, profile filtering, model/dimension safety checks, and
   `PantryRealRecipes` below the existing pantry suggestions.
 - Added direct retrieval/action-path tests and `test:rag`.
+- Removed subscription pricing, checkout, tier-based rate limits, and Pro-only
+  UI gates; pantry scans, recommendations, nutrition, tips, and substitutions
+  are available to every signed-in user.
 - To rebuild the recipe index, run `npm run ingest` in `/rag`, then copy
   `data/index.json` to `frontend/data/recipe-index.json`.
 

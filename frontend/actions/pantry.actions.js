@@ -2,7 +2,7 @@
 
 import { checkUser } from "@/lib/checkUser";
 import { GoogleGenerativeAI } from "@google/generative-ai";
-import { freePantryScans, proTierLimit } from "@/lib/arcjet";
+import { aj } from "@/lib/arcjet";
 import { request } from "@arcjet/next";
 
 const STRAPI_URL =
@@ -21,26 +21,16 @@ export async function scanPantryImage(formData) {
     }
 
     // Check if user is Pro
-    const isPro = user.subscriptionTier === "pro";
-
-    // Apply Arcjet rate limit based on tier
-    const arcjetClient = isPro ? proTierLimit : freePantryScans;
-
     // Create a request object for Arcjet
     const req = await request();
 
-    const decision = await arcjetClient.protect(req, {
-      userId: user.clerkId, // Use clerkId from checkUser
-      requested: 1, // Request 1 token from bucket
-    });
+    const decision = await aj.protect(req);
 
     if (decision.isDenied()) {
       if (decision.reason.isRateLimit()) {
         throw new Error(
           `Monthly scan limit reached. ${
-            isPro
-              ? "Please contact support if you need more scans."
-              : "Upgrade to Pro for unlimited scans!"
+            "Please try again later."
           }`
         );
       }
@@ -116,7 +106,7 @@ Rules:
     return {
       success: true,
       ingredients: ingredients.slice(0, 20),
-      scansLimit: isPro ? "unlimited" : 10,
+      scansLimit: "unlimited",
       message: `Found ${ingredients.length} ingredients!`,
     };
   } catch (error) {
@@ -267,12 +257,10 @@ export async function getPantryItems() {
 
     const data = await response.json();
 
-    const isPro = user.subscriptionTier === "pro";
-
     return {
       success: true,
       items: data.data || [],
-      scansLimit: isPro ? "unlimited" : 10,
+      scansLimit: "unlimited",
     };
   } catch (error) {
     console.error("Error fetching pantry:", error);
