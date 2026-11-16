@@ -17,8 +17,6 @@ export const checkUser = async () => {
     return null;
   }
 
-  const subscriptionTier = "free";
-
   try {
     // Check if user exists in Strapi
     const existingUserResponse = await fetch(
@@ -42,19 +40,8 @@ export const checkUser = async () => {
     if (existingUserData.length > 0) {
       const existingUser = existingUserData[0];
 
-      // Update subscription tier if changed
-      if (existingUser.subscriptionTier !== subscriptionTier) {
-        await fetch(`${STRAPI_URL}/api/users/${existingUser.id}`, {
-          method: "PUT",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${STRAPI_API_TOKEN}`,
-          },
-          body: JSON.stringify({ subscriptionTier }),
-        });
-      }
 
-      return { ...existingUser, subscriptionTier };
+      return existingUser;
     }
 
     // Get authenticated role
@@ -90,7 +77,6 @@ export const checkUser = async () => {
       firstName: user.firstName || "",
       lastName: user.lastName || "",
       imageUrl: user.imageUrl || "",
-      subscriptionTier,
     };
 
     const newUserResponse = await fetch(`${STRAPI_URL}/api/users`, {

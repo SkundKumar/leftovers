@@ -1,4 +1,4 @@
-import arcjet, { shield, detectBot } from "@arcjet/next";
+import arcjet, { shield, tokenBucket, detectBot } from "@arcjet/next";
 
 // Base Arcjet instance with global protections
 export const aj = arcjet({
@@ -13,6 +13,14 @@ export const aj = arcjet({
     detectBot({
       mode: "LIVE",
       allow: ["CATEGORY:SEARCH_ENGINE"],
+    }),
+
+    tokenBucket({
+      mode: "LIVE",
+      characteristics: ["userId"],
+      refillRate: 1000,
+      interval: "1d",
+      capacity: 1000,
     }),
   ],
 });

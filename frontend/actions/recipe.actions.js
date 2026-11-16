@@ -81,8 +81,6 @@ export async function getOrGenerateRecipe(formData) {
     const normalizedTitle = normalizeTitle(recipeName);
     console.log("🔍 Searching for recipe:", normalizedTitle);
 
-    const isPro = true;
-
     // Step 1: Check if recipe already exists in DB (case-insensitive search)
     const searchResponse = await fetch(
       `${STRAPI_URL}/api/recipes?filters[title][$eqi]=${encodeURIComponent(
@@ -125,7 +123,6 @@ export async function getOrGenerateRecipe(formData) {
           recipeId: searchData.data[0].id,
           isSaved: isSaved,
           fromDatabase: true,
-          isPro,
           message: "Recipe loaded from database",
         };
       }
@@ -370,7 +367,6 @@ ${JSON.stringify(references)}
       isSaved: false,
       fromDatabase: false,
       recommendationsLimit: "unlimited",
-      isPro,
       message: "Recipe generated and saved successfully!",
     };
   } catch (error) {
@@ -528,7 +524,9 @@ export async function getRecipesByPantryIngredients() {
     // Create a request object for Arcjet
     const req = await request();
 
-    const decision = await aj.protect(req);
+    const decision = await aj.protect(req, {
+      userId: user.clerkId,
+    });
 
     if (decision.isDenied()) {
       if (decision.reason.isRateLimit()) {

@@ -20,18 +20,16 @@ export async function scanPantryImage(formData) {
       throw new Error("User not authenticated");
     }
 
-    // Check if user is Pro
-    // Create a request object for Arcjet
     const req = await request();
 
-    const decision = await aj.protect(req);
+    const decision = await aj.protect(req, {
+      userId: user.clerkId,
+    });
 
     if (decision.isDenied()) {
       if (decision.reason.isRateLimit()) {
         throw new Error(
-          `Monthly scan limit reached. ${
-            "Please try again later."
-          }`
+          "Scan limit reached. Please try again later."
         );
       }
       throw new Error("Request denied by security system");
