@@ -151,6 +151,7 @@ Return ONLY a valid JSON object with this exact structure (no markdown, no expla
     {
       "item": "ingredient name",
       "amount": "quantity with unit",
+      "grams": "Estimated total weight in grams of this ingredient in the whole recipe; use ml as grams for water-like liquids, estimate typical weights for countable items, and use null only when truly unquantifiable such as to taste",
       "category": "Protein|Vegetable|Spice|Dairy|Grain|Other"
     }
   ],
