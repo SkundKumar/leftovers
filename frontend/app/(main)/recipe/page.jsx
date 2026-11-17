@@ -30,6 +30,7 @@ import { toast } from "sonner";
 import Image from "next/image";
 import { PDFDownloadLink } from "@react-pdf/renderer";
 import { RecipePDF } from "@/components/RecipePDF";
+import { NutritionCalc } from "@/components/NutritionCalc";
 import { ClockLoader } from "react-spinners";
 
 function RecipeContent() {
@@ -38,6 +39,7 @@ function RecipeContent() {
   const recipeName = searchParams.get("cook");
 
   const [recipe, setRecipe] = useState(null);
+  const [nutritionCalc, setNutritionCalc] = useState(null);
   const [recipeId, setRecipeId] = useState(null);
   const [isSaved, setIsSaved] = useState(false);
 
@@ -75,6 +77,7 @@ function RecipeContent() {
   useEffect(() => {
     if (recipeData?.success) {
       setRecipe(recipeData.recipe);
+      setNutritionCalc(recipeData.nutritionCalc || null);
       setRecipeId(recipeData.recipeId);
       setIsSaved(recipeData.isSaved);
 
@@ -421,6 +424,10 @@ function RecipeContent() {
                   </div>
                 </div>
               )}
+              <NutritionCalc
+                nutritionCalc={nutritionCalc}
+                aiNutrition={recipe.nutrition}
+              />
             </div>
           </div>
 
