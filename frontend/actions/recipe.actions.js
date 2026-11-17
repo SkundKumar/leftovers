@@ -5,6 +5,7 @@ import { GoogleGenerativeAI } from "@google/generative-ai";
 import { aj } from "@/lib/arcjet";
 import { request } from "@arcjet/next";
 import { getReferenceRecipes } from "@/lib/rag/ground.mjs";
+import { calculateNutritionForRecipe } from "@/actions/nutrition.actions";
 
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
 const STRAPI_URL =
@@ -117,12 +118,20 @@ export async function getOrGenerateRecipe(formData) {
           isSaved = savedData.data && savedData.data.length > 0;
         }
 
+        let nutritionCalc = null;
+        try {
+          nutritionCalc = await calculateNutritionForRecipe(searchData.data[0]);
+        } catch (error) {
+          console.error("❌ Nutrition calculation failed:", error);
+        }
+
         return {
           success: true,
           recipe: searchData.data[0],
           recipeId: searchData.data[0].id,
           isSaved: isSaved,
           fromDatabase: true,
+          nutritionCalc,
           message: "Recipe loaded from database",
         };
       }
@@ -151,7 +160,7 @@ Return ONLY a valid JSON object with this exact structure (no markdown, no expla
     {
       "item": "ingredient name",
       "amount": "quantity with unit",
-      "grams": "Estimated total weight in grams of this ingredient in the whole recipe; use ml as grams for water-like liquids, estimate typical weights for countable items, and use null only when truly unquantifiable such as to taste",
+      "grams": 100,
       "category": "Protein|Vegetable|Spice|Dairy|Grain|Other"
     }
   ],
@@ -355,19 +364,28 @@ ${JSON.stringify(references)}
     const createdRecipe = await createRecipeResponse.json();
     console.log("✅ Recipe saved to database:", createdRecipe.data.id);
 
+    const generatedRecipe = {
+      ...recipeData,
+      title: normalizedTitle,
+      category,
+      cuisine,
+      imageUrl: imageUrl || "",
+    };
+    let nutritionCalc = null;
+    try {
+      nutritionCalc = await calculateNutritionForRecipe(generatedRecipe);
+    } catch (error) {
+      console.error("❌ Nutrition calculation failed:", error);
+    }
+
     return {
       success: true,
-      recipe: {
-        ...recipeData,
-        title: normalizedTitle,
-        category,
-        cuisine,
-        imageUrl: imageUrl || "",
-      },
+      recipe: generatedRecipe,
       recipeId: createdRecipe.data.id,
       isSaved: false,
       fromDatabase: false,
       recommendationsLimit: "unlimited",
+      nutritionCalc,
       message: "Recipe generated and saved successfully!",
     };
   } catch (error) {
