@@ -10,6 +10,9 @@
     "test:rag": "node --test lib/rag/vector.test.mjs lib/rag/pantry.test.mjs lib/rag/keywordFilter.test.mjs",
     "test:nutrition": "node --test lib/nutrition/nutrition.test.mjs"
   },
+  "engines": {
+    "node": ">=20.9.0"
+  },
   "dependencies": {
     "@arcjet/next": "^1.0.0-beta.16",
     "@clerk/nextjs": "^6.36.5",
