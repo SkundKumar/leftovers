@@ -1,0 +1,9 @@
+# Environment files and local dependencies
+**/.env*
+**/node_modules/
+
+# Build and temporary output
+**/.next/
+**/build/
+**/.cache/
+**/.tmp/

@@ -1,0 +1,43 @@
+name: Deploy API
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - backend/**
+  workflow_dispatch:
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+
+      - name: Install dependencies
+        working-directory: backend
+        run: npm ci
+
+      - name: Build Strapi
+        working-directory: backend
+        run: npm run build
+
+      - name: Prepare deployment package
+        run: |
+          mkdir -p deploy/api
+          rsync -a --exclude='.env*' --exclude='.cache/' --exclude='.tmp/' backend/ deploy/api/
+
+      - name: Deploy to Azure Web App
+        uses: azure/webapps-deploy@v3
+        with:
+          app-name: ${{ vars.AZURE_API_APP_NAME }}
+          publish-profile: ${{ secrets.AZURE_API_PUBLISHPROFILE }}
+          package: deploy/api
